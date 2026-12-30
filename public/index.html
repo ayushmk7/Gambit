@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <link rel="icon" href="/pieces/wn.png">
+  <title>Gambit · Play chess</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main">
+      <a href="./" class="logo"><img src="/pieces/wn.png" alt="">Gambit</a>
+      <button class="tab active" id="play" data-icon="play" aria-current="page" aria-label="Play"><span>Play</span></button>
+      <button class="tab" id="history" data-icon="history" aria-label="History"><span>History</span></button>
+      <div class="themes" role="group" aria-label="Theme">
+        <button id="forest" aria-label="Forest" title="Forest"><img src="/themes/forest/tree.png" alt=""><span>Forest</span></button>
+        <button id="space" aria-label="Space" title="Space"><img src="/themes/space/saturn.png" alt=""><span>Space</span></button>
+        <button id="sea" aria-label="Deep Sea" title="Deep Sea"><img src="/themes/sea/wave.png" alt=""><span>Deep Sea</span></button>
+        <button id="aviation" aria-label="Aviation" title="Aviation"><img src="/themes/aviation/plane.png" alt=""><span>Aviation</span></button>
+      </div>
+      <button id="sound" class="icon"></button>
+      <button class="icon" id="settings" data-icon="settings" aria-label="Settings" title="Settings"></button>
+    </nav>
+  </header>
+  <div class="scenery" aria-hidden="true"></div>
+  <main>
+    <section class="table" aria-label="Chess game">
+      <div class="player" id="top"></div>
+      <div id="board" role="group" aria-label="Chessboard. Navigate with arrow keys. Press Enter or Space to select a piece and destination, including premoves. Right-drag to draw. Escape clears arrows and premoves."></div>
+      <div class="player" id="bottom"></div>
+    </section>
+    <aside aria-label="Game controls">
+      <section class="opponent">
+        <img class="portrait" data-character="opponent" alt="">
+        <div>
+          <span class="eyebrow">Opponent</span>
+          <h1>Finn</h1>
+          <label class="level">
+            <span class="bars"><i></i><i></i><i></i></span>
+            <select id="level" aria-label="Opponent difficulty">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            <span data-icon="down"></span>
+          </label>
+        </div>
+      </section>
+      <section class="moves">
+        <div class="title">
+          <h2 data-icon="list">Moves</h2><span id="status"></span>
+          <button id="copy" class="icon" data-icon="copy" title="Copy game as PGN" aria-label="Copy game as PGN"></button>
+        </div>
+        <div id="empty">
+          <img src="/ui/duel.png" class="empty-art" alt="">
+          <b>No moves yet</b>
+          <span>Make your first move to begin.</span>
+        </div>
+        <div id="notation" hidden></div>
+        <div class="steps">
+          <button id="first" aria-label="Starting position" title="Starting position" data-icon="first"></button>
+          <button id="prev" aria-label="Previous move" title="Previous move" data-icon="prev"></button>
+          <button id="next" aria-label="Next move" title="Next move" data-icon="next"></button>
+          <button id="last" aria-label="Latest move" title="Latest move" data-icon="last"></button>
+        </div>
+      </section>
+      <div class="tools">
+        <button id="hint" data-icon="hint">Hint</button>
+        <button id="undo" data-icon="undo">Undo</button>
+        <button id="draw" aria-pressed="false" title="Draw arrows or mark squares">
+          <svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <path fill="#3d2221" d="M4 2h10v10h-3V8l-7 7-3-3 7-7H4z"/>
+            <path fill="#ffab25" d="M5 3h8v8h-1V5l-8 8-1-1 8-8H5z"/>
+          </svg>Draw
+        </button>
+        <button id="flip" data-icon="flip">Flip</button>
+        <button id="resign" data-icon="flag">Resign</button>
+      </div>
+      <div class="game-actions">
+        <button id="resume" class="primary" hidden>Back to game</button>
+        <button id="new" class="primary" data-icon="plus">New game</button>
+      </div>
+    </aside>
+  </main>
+  <dialog aria-labelledby="heading">
+    <div class="title">
+      <h2 id="heading"></h2>
+      <button class="icon" data-icon="close" aria-label="Close"></button>
+    </div>
+    <div id="content"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <div class="sr-only" aria-live="polite" id="announce"></div>
+</body>
+</html>

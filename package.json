@@ -1,0 +1,9 @@
+{
+  "name": "chessui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": ".venv/bin/python app.py",
+    "test": ".venv/bin/python -m unittest discover -s test && node --test"
+  }
+}

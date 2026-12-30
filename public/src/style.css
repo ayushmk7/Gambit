@@ -1,0 +1,516 @@
+@font-face { font-family: 'Jersey 10'; font-display: swap; src: url('/fonts/jersey-10-latin-400-normal.woff2') format('woff2') }
+@font-face { font-family: 'Jersey 15'; font-display: swap; src: url('/fonts/jersey-15-latin-400-normal.woff2') format('woff2') }
+:root {
+  --ink: #39261f;
+  --line: #39231f;
+  --cream: #fff2cf;
+  --tan: #e2b475;
+  --paper: #fff8e4;
+  --accent: #62a43c;
+  --dark-square: #c88751;
+  --light-square: #ffe5ac;
+  --dark-label: #98603a;
+  --light-label: #ffe8b7;
+  --edge: 3px solid var(--line);
+  --size: clamp(424px, min(100svh - 254px, 100vw - 442px), 728px);
+  color: var(--ink);
+  font: 23px/1 'Jersey 15', monospace;
+  background: #8bcdd3;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, p { margin: 0; font-weight: 400 }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background: url('/themes/forest/valley.png') center / 100% 100% no-repeat;
+}
+img, .pixel, .opponent, body::before { image-rendering: pixelated }
+button, select, textarea {
+  font: inherit; color: inherit; cursor: pointer; border: none;
+  border-radius: 0; padding: 0; background: transparent;
+}
+button, .logo, .title, h2, .clock, .player, nav, .option, .turn {
+  display: flex; align-items: center; gap: 9px;
+}
+button { justify-content: center; touch-action: manipulation }
+button:disabled, select:disabled { cursor: default }
+button:disabled > .pixel { opacity: .38 }
+button:focus-visible, a:focus-visible, select:focus-visible {
+  outline: 3px solid #2062a2; outline-offset: -3px; z-index: 5;
+}
+.pixel {
+  --px: 22px;
+  display: inline-block; width: var(--px); height: var(--px); flex-shrink: 0;
+  background: url('/ui/icons.png') calc(-1 * var(--column) * var(--px)) 0 / auto 100% no-repeat;
+}
+.icon { width: 40px; height: 40px }
+.icon:hover:enabled, .steps button:hover:enabled, .tab:hover:not(.active) { background-color: #e8b86359 }
+.sr-only { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%) }
+
+header {
+  background: var(--cream); border-bottom: var(--edge);
+  box-shadow: inset 0 -4px #dfb370, 0 3px #472e2126;
+}
+nav { margin: auto; max-width: 1420px; padding: 0 5%; height: 72px; gap: 12px }
+.logo, h1, h2, .name, .primary, #empty b { font-family: 'Jersey 10', monospace }
+.logo { font-size: 48px; gap: 6px; color: var(--ink); text-decoration: none; margin-right: 48px }
+.logo img { width: 44px }
+.tab { height: 39px; padding: 0 17px; font-size: 25px; border: 2px solid transparent }
+.tab .pixel { --px: 20px }
+.active, .primary {
+  background: var(--accent); color: #fffce6; text-shadow: 0 2px #335126;
+  border: var(--edge); box-shadow: inset 0 3px #a0d45e, inset 0 -4px #417433, 0 3px var(--line);
+}
+.active { border-width: 2px; box-shadow: inset 0 2px #9bd061, inset 0 -3px #447336, 0 2px var(--line) }
+.active .pixel, .primary .pixel { filter: brightness(0) invert(97%) sepia(10%) }
+.themes {
+  margin-left: auto; display: flex; border: 2px solid var(--line); background: #f2dba9;
+}
+.themes button { height: 36px; gap: 5px; padding: 0 12px; font-size: 21px }
+.themes button[aria-pressed=true] { background: #d1ed9b; box-shadow: inset 0 -3px #92bf59, inset 0 2px #eeffd5 }
+.themes button + button { border-left: 2px solid var(--line) }
+.themes button:hover { filter: brightness(1.12) }
+.themes img { height: 23px; width: auto }
+
+nav .icon .pixel { --px: 26px }
+
+main {
+  display: grid; grid-template-columns: auto clamp(318px, 26vw, 390px);
+  gap: clamp(20px, 2.2vw, 36px); width: max-content;
+  margin: 0 auto; padding: clamp(20px, (100svh - var(--size) - 215px)/2, 78px) 0 26px;
+}
+.table, .moves, .opponent, dialog {
+  border: var(--edge); background-color: var(--cream);
+  box-shadow: 0 4px var(--line), 0 9px #37201738, inset 0 3px #fffce7, inset 0 -4px var(--tan);
+}
+.table { width: calc(var(--size) + 30px); padding: 0 12px }
+.player { height: 62px; gap: 10px }
+#bottom { padding-bottom: 2px }
+.avatar {
+  width: 44px; height: 44px; background-color: #b7d9ad; border: 2px solid var(--line); padding: 2px 1px 0;
+}
+.avatar[data-character="opponent"] { background-color: #ffda8b }
+.name { font-size: 32px }
+.bot { background: #efd199; padding: 2px 6px; font-size: 18px; color: #6f442a }
+.turn {
+  color: #386425; background: #ddedac; padding: 4px 9px;
+  font-size: 20px; gap: 6px;
+}
+.turn::before { content: ''; background: #63972f; width: 8px; height: 8px; animation: pulse 1.8s steps(2) infinite }
+.clock { margin-left: auto; font-size: 27px; flex-shrink: 0 }
+.clock span { min-width: 54px; text-align: right }
+.captured { display: flex; margin-left: 6px; flex-wrap: wrap }
+.captured img { width: 24px; margin-left: -7px }
+#board {
+  position: relative; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+  aspect-ratio: 1; box-shadow: 0 0 0 3px var(--line);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  container-type: inline-size;
+}
+#board button {
+  position: relative; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0;
+  background: var(--light-square); color: var(--dark-label); cursor: default; touch-action: none;
+}
+#board button:is(:nth-child(16n+2), :nth-child(16n+4), :nth-child(16n+6), :nth-child(16n+8),
+:nth-child(16n+9), :nth-child(16n+11), :nth-child(16n+13), :nth-child(16n+15)) {
+  background: var(--dark-square); color: var(--light-label);
+}
+#board:not(.no-coords) button::before, #board:not(.no-coords) button::after {
+  font-size: clamp(13px, 2.8cqw, 21px); position: absolute;
+}
+#board:not(.no-coords) button::before { content: attr(data-rank); left: 4%; top: 0 }
+#board:not(.no-coords) button::after { content: attr(data-file); right: 4%; bottom: 0 }
+#board img { width: 100%; position: absolute; inset: 0; z-index: 1; pointer-events: none }
+#board img.dragging { z-index: 10; filter: drop-shadow(0 5px 0 #2e161755) }
+#board button.own { cursor: grab }
+#board button.own:active { cursor: grabbing }
+#board button:is(.capture,.target) { cursor: pointer }
+#board button.last { box-shadow: inset 0 0 0 100px #ffdf156b }
+#board button.selected, #board button.hint { background: #bad469 }
+#board button.hint, #board button.over { outline: 4px solid #417333; outline-offset: -4px }
+#board button.check { background: #ed6e59 }
+#board:not(.no-legal) button:is(.target,.capture)::after {
+  content: ''; display: block; position: absolute; inset: 37%; background: #5335216b;
+  clip-path: polygon(0 21%,21% 21%,21% 0,79% 0,79% 21%,100% 21%,100% 79%,79% 79%,79% 100%,21% 100%,21% 79%,0 79%);
+}
+#board:not(.no-legal) button.capture::after { inset: 3%; background: transparent; clip-path: none; border: 4px dashed #953722 }
+aside { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 21px }
+.opponent {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
+  height: clamp(134px, 18svh, 190px); padding: 0 6%;
+  background: #cfe9ce url('/themes/forest/sky.png') center / 100% 100%;
+}
+.opponent div { z-index: 1; text-shadow: 1px 2px #fffae2 }
+.eyebrow { text-transform: uppercase; letter-spacing: 1.5px; font-size: 18px; color: #544431 }
+h1 { font-size: clamp(34px, 2.95vw, 46px); margin: 0 0 12px }
+.portrait { position: absolute; width: min(41%, 17svh); max-width: 44%; right: 2%; bottom: -4%; animation: idle 3s steps(2) infinite }
+.level { display: flex; width: max-content; position: relative; text-shadow: none }
+.level select, .tools button, .option select, #content button:not(.primary) {
+  background: var(--cream); border: var(--edge);
+  box-shadow: inset 0 3px var(--paper), inset 0 -4px var(--tan), 0 3px var(--line);
+}
+.level select { appearance: none; padding: 0 31px 2px 35px; height: 37px; font-size: 21px; border-width: 2px }
+.level .pixel, .bars { position: absolute; pointer-events: none }
+.level .pixel { --px: 16px; top: 9px; right: 10px }
+.bars { display: flex; align-items: end; gap: 2px; left: 10px; bottom: 12px }
+.bars i { width: 4px; background: #5a872c; height: 6px }
+.bars i:nth-child(2) { height: 10px }
+.bars i:last-child { height: 14px }
+.level:has(option[value=medium]:checked) .bars i:last-child, .level:has(option[value=easy]:checked) .bars i:not(:first-child) { background: #c2ab7c }
+/* Let the board set the height, even when the game has hundreds of moves. */
+.moves { contain: size; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--paper) }
+.title { background: var(--cream); padding: 0 10px 0 18px; height: 55px; border-bottom: 2px solid #bb8c55 }
+h2 { font-size: 31px }
+.title .icon { margin-left: auto }
+.title .pixel { --px: 20px }
+#status { font-size: 18px; text-align: right; color: #825536 }
+#empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center }
+.empty-art { width: clamp(56px, 10svh, 100px); animation: hover 3.6s steps(4) infinite }
+#empty b { font-size: 30px; font-weight: normal }
+#empty span { color: #856647; font-size: 21px }
+#notation {
+  position: relative; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-wrap: wrap; align-content: start; padding: 6px; font-size: 21px;
+}
+#notation div { display: grid; grid-template-columns: auto 1fr 1fr; flex: 0 0 50%; align-items: center }
+#notation button { padding: 7px 4px }
+#notation span { min-width: 30px; padding: 0 3px; color: #8c6a43; text-align: center }
+#notation button:hover { background: #f6e6bb }
+#notation .chosen { background: #dee99f; color: #385325 }
+.steps { display: flex; height: 51px; border-top: 2px solid #d3b27b; background: var(--cream) }
+.steps button { flex: 1 }
+.steps .pixel { --px: 20px }
+.tools { display: grid; gap: 7px; grid-template-columns: repeat(5,minmax(0,1fr)) }
+#draw svg { width: 24px; height: 24px }
+#draw[aria-pressed=true] { outline: 3px solid #ffab25; outline-offset: -5px }
+#board.drawing button { cursor: crosshair }
+#board canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  image-rendering: pixelated; z-index: 6;
+}
+#board button.planned { box-shadow: inset 0 0 0 100px #fe385969 }
+#board .planned img:not(.dragging) { opacity: .8 }
+#cancel-queue {
+  white-space: nowrap; background: #ffd4cf; color: #7f193c; font-size: 19px;
+  padding: 5px 7px; gap: 4px; border: 2px solid #9c3051;
+}
+#cancel-queue .pixel { --px: 15px; filter: none }
+.game-actions { display: flex; gap: 8px }
+.game-actions button { flex: 1 }
+.game-actions:has(#resume:not([hidden])) button { font-size: 25px; gap: 5px }
+#resume { background: var(--cream); color: var(--ink); box-shadow: 0 3px var(--line); text-shadow: none }
+#content p { font-size: 20px; line-height: 1.15 }
+.tools button { height: 74px; flex-direction: column; gap: 6px; font-size: 21px; padding-bottom: 2px }
+#hint[aria-busy] .pixel { animation: pulse .5s steps(3) infinite }
+.tools button:disabled { color: #987b51 }
+.tools .pixel { --px: 24px }
+.primary { height: 58px; font-size: 32px; gap: 12px }
+.primary:hover, .tools button:hover:enabled, #content button:hover, .level select:hover:enabled { filter: brightness(1.06) }
+:is(.primary, .tab, .tools button, #content button):enabled:active { translate: 0 3px; box-shadow: inset 0 3px #43292430 }
+dialog { width: min(396px, 94vw); padding: 0; color: inherit }
+dialog[open] { animation: enter .18s steps(5) }
+dialog::backdrop { background: #23182b87 }
+#content { display: grid; gap: 13px; padding: 21px 20px 25px; max-height: 65svh; overflow: auto }
+#content button { min-height: 48px }
+.option { justify-content: space-between; min-height: 44px }
+.option select { padding: 3px 10px 5px; min-width: 120px }
+.option input { accent-color: #4c802e; width: 22px; height: 22px; cursor: pointer }
+.game { flex-direction: column; padding: 8px 0; font-size: 20px }
+.promote { display: flex; gap: 5px }
+.promote img { width: 100% }
+textarea { width: 100%; height: 200px; font: 16px monospace }
+#toast:not(:empty) {
+  position: fixed; bottom: 5vh; left: 50%; translate: -50%; padding: 10px 18px; width: max-content;
+  background: var(--cream); border: var(--edge); box-shadow: 0 3px var(--line); z-index: 10;
+}
+@keyframes enter { from { opacity: 0; transform: translateY(12px) } }
+@keyframes idle { 50% { transform: translateY(3px) } }
+@keyframes hover { 50% { transform: translateY(-4px) } }
+@keyframes pulse { 50% { opacity: .55 } }
+@media (min-width: 861px) and (max-height: 760px) {
+  :root { --size: clamp(414px, min(100svh - 214px, 100vw - 410px), 550px) }
+  nav { height: 60px }
+  .player { height: 54px }
+  main { padding: 14px 0 18px }
+  aside { gap: 16px }
+  .opponent { height: 125px }
+  .portrait { width: min(36%, 119px) }
+  .tools button { height: 63px }
+  .steps, .title { height: 43px }
+  .empty-art { width: 58px }
+}
+@media (min-width: 861px) and (max-width: 960px) {
+  .empty-art { width: 48px }
+  .opponent { height: 132px }
+  aside { gap: 16px }
+}
+@media (max-width: 860px) {
+  :root { --size: clamp(238px, min(100vw - 58px, 100svh - 324px), 594px) }
+  body::before { background-size: auto 100% }
+  nav { height: 60px; gap: 6px; padding: 0 3% }
+  main { grid-template-columns: calc(var(--size) + 30px); padding: 12px 0; gap: 12px }
+  .themes button { padding: 0 6px; height: 31px }
+  .themes img { height: 20px }
+  .logo { margin-right: 12px; font-size: 39px; gap: 3px }
+  .logo img { width: 34px }
+  .tab { padding: 0 10px; font-size: 22px; height: 34px }
+  .player { height: 53px }
+  .avatar { width: 38px; height: 38px }
+  .name { font-size: 27px }
+  .clock { font-size: 23px; gap: 5px }
+  .clock span { min-width: 46px }
+  .captured img { width: 17px; margin-left: -6px }
+  .turn { white-space: nowrap; font-size: 18px; padding: 3px 6px }
+  aside { grid-template-rows: auto; gap: 12px }
+  .tools { grid-row: 1 }
+  .tools button { height: 54px; gap: 3px }
+  .game-actions { grid-row: 2 }
+  .opponent { height: 126px }
+  .portrait { width: min(38%, 120px); right: 3% }
+  .moves { height: clamp(172px, 20svh, 240px); grid-row: 3 }
+  .moves .title, .steps { height: 40px }
+  .empty-art { display: none }
+  h1 { font-size: 36px; margin-bottom: 8px }
+  .primary { height: 47px }
+}
+@media (max-width: 1120px) {
+  .themes span { display: none }
+  .themes button { width: 41px }
+}
+@media (max-width: 645px) {
+  .tab span { display: none }
+  .tab { width: 31px }
+  .tab .pixel { --px: 19px }
+  .logo { font-size: 34px; gap: 1px; margin-right: 1px }
+  .logo img { width: 30px }
+  .tab { padding: 0 6px }
+  nav .icon { width: 32px }
+  nav .icon .pixel { --px: 21px }
+  .player { gap: 6px }
+  .tools { gap: 5px }
+  .tools button { font-size: 18px }
+  #cancel-queue { font-size: 17px; padding: 5px 3px }
+  .game-actions:has(#resume:not([hidden])) button { font-size: 22px }
+  .captured { max-height: 35px; overflow: hidden; margin-left: 0 }
+  .captured img { width: 14px; margin: 0 -2px }
+  .opponent h1 { font-size: clamp(32px, 9.5vw, 38px) }
+  .bars { bottom: 11px }
+  #board:not(.no-coords) button::before { left: 1% }
+  #board:not(.no-coords) button::after { right: 1% }
+}
+@media (max-width: 475px) {
+  .themes button { width: 32px }
+  .themes img { height: 17px }
+}
+@media (max-width: 399px) {
+  nav { gap: 3px; padding: 0 2% }
+  .themes button, .tab, nav .icon { width: 30px; padding: 0 }
+  .logo { font-size: 31px }
+  .logo img { width: 24px }
+  .player { gap: 4px }
+  .turn { font-size: 16px; gap: 3px; padding: 3px }
+  .turn::before { width: 5px; height: 5px }
+  .clock .pixel { display: none }
+  .captured img { width: 12px; margin: 0 -3px }
+}
+@media (max-width: 363px) {
+  .logo { font-size: 0 }
+}
+@media (min-width: 565px) and (max-height: 515px),
+       (min-width: 700px) and (max-width: 860px) and (max-height: 880px),
+       (min-width: 861px) and (max-height: 625px) {
+  :root { --size: min(100vw - 382px, 100svh - 210px) }
+  main { grid-template-columns: auto 318px; gap: 16px; padding: 12px 0 }
+  .player { height: 53px; gap: 6px }
+  .turn { font-size: 18px; padding: 3px 6px; white-space: nowrap }
+  .clock { font-size: 23px; gap: 5px }
+  .captured { margin: 0; max-height: 36px; overflow: hidden }
+  .captured img { width: 14px; margin: 0 -2px }
+  aside { grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 12px }
+  .tools, .moves, .game-actions { grid-row: auto }
+  .moves { height: auto }
+  .empty-art { display: none }
+  .opponent { height: 120px }
+  .tools button { height: 54px }
+  .primary { height: 47px }
+}
+@media (min-width: 565px) and (max-height: 515px) {
+  :root { --size: max(204px, min(100vw - 337px, 100svh - 165px)) }
+  nav { height: 48px }
+  main { grid-template-columns: auto 280px; gap: 12px; padding: 9px 0 }
+  .player { height: 42px; gap: 4px }
+  .avatar { width: 33px; height: 33px }
+  .clock .pixel, .bot, .eyebrow, .empty-art, #empty span { display: none }
+  .turn { font-size: 16px; padding: 3px }
+  .name, .clock { font-size: 23px }
+  aside { gap: 10px }
+  .opponent { height: 60px; padding: 0 8px }
+  .opponent div { display: flex; align-items: center; gap: 4px }
+  .opponent h1 { margin: 0; font-size: 18px; width: 78px; white-space: nowrap }
+  .portrait { width: 48px }
+  .moves .title, .steps { height: 31px }
+  .moves .title button { height: 100% }
+  #notation { padding: 1px 3px; margin-top: 3px }
+  #notation button { padding: 4px }
+  .tools button { height: 48px; gap: 1px; font-size: 17px }
+  .primary { height: 42px }
+}
+@media (min-width: 565px) and (max-height: 368px) {
+  :root { --size: max(182px, min(100vw - 337px, 100svh - 138px)) }
+  nav { height: 40px }
+  .logo { font-size: 30px }
+  .player, .avatar { height: 32px }
+  .avatar { width: 30px }
+  .captured { display: none }
+  .opponent { height: 48px }
+  .portrait { width: 40px }
+  .moves { grid-template: minmax(0, 1fr) auto / 1fr 40px }
+  .moves .title { grid-area: 2 / 2; padding: 0; border: 0 }
+  .moves h2, .moves #status { display: none }
+  #notation, #empty { grid-column: span 2 }
+}
+
+:root[data-theme=space] {
+  --ink: #fff;
+  --line: #000;
+  --cream: #000;
+  --paper: #000;
+  --tan: #254556;
+  --rim: #50778a;
+  --accent: #5ce3d5;
+  --glint: #befff5;
+  --shade: #27988f;
+  --warm: #ffc881;
+  --muted: #9cb6c7;
+  --light-square: #def0f5;
+  --dark-square: #60849a;
+  --dark-label: #324e61;
+
+  body::before { background-image: url('/themes/space/space.png') }
+  .opponent { background: #000 url('/themes/space/space.png') 30% 52% / 260% auto }
+  .scenery::before { background-image: url('/themes/space/saturn.png'); width: 17vw; top: 20%; left: -2.7vw }
+  .scenery::after { background-image: url('/themes/space/moon.png'); width: 7.5vw; top: 44%; right: 2%; filter: hue-rotate(-22deg) }
+}
+
+:root[data-theme=sea] {
+  --ink: #effdff;
+  --line: #020f3d;
+  --cream: #073283;
+  --paper: #041e5a;
+  --tan: #124ea6;
+  --rim: #358ee1;
+  --accent: #49f2ed;
+  --glint: #b3fffc;
+  --shade: #12aebf;
+  --warm: #ffcc91;
+  --muted: #a2dafa;
+  --light-square: #bcf0ff;
+  --dark-square: #428de3;
+  --dark-label: #134e9d;
+  --near: url('/themes/sea/jelly.png');
+  --far: url('/themes/sea/aqua.png');
+
+  body::before { background-image: url('/themes/sea/sea.png') }
+  .opponent { background-image: url('/themes/sea/sea-card.png') }
+  .scenery::before { width: min(12vw, var(--margin)); left: .5%; top: 27%; animation: drift 10s steps(26) infinite }
+  .scenery::after { width: min(9vw, var(--margin)); right: .5%; top: 38%; animation: drift 13s steps(24) -5s infinite }
+}
+:root[data-theme=aviation] {
+  --ink: #fff7df;
+  --line: #0c162d;
+  --cream: #1f3455;
+  --paper: #142543;
+  --tan: #354e71;
+  --rim: #6886a8;
+  --accent: #ffb451;
+  --glint: #ffe0a0;
+  --shade: #cf642f;
+  --warm: #ffcb79;
+  --muted: #b7d4ee;
+  --light-square: #ffe2b6;
+  --dark-square: #758fac;
+  --dark-label: #664f39;
+  --near: url('/themes/aviation/jumbo.png');
+  --far: url('/themes/aviation/arrival.png');
+
+  body::before { background-image: url('/themes/aviation/aviation.png') }
+  .opponent { background-image: url('/themes/aviation/apron.png') }
+  .scenery::before { top: 27%; left: .5%; width: min(18vw, var(--margin) * .9); animation: climb 12s steps(24) infinite }
+  .scenery::after { top: 24%; right: .5%; width: min(8vw, var(--margin)); animation: approach 18s steps(24) infinite }
+}
+@media (min-width: 701px) {
+  .scenery {
+    --margin: max(0px, (100vw - var(--size) - clamp(318px, 26vw, 390px) - 30px - clamp(20px, 2.2vw, 36px)) / 2);
+    position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  }
+  .scenery::before, .scenery::after {
+    content: ''; position: absolute; aspect-ratio: 1; image-rendering: pixelated;
+    background: var(--near, none) center top / contain no-repeat; animation: float 12s steps(12) infinite;
+  }
+  .scenery::after { background-image: var(--far, none); animation-delay: -4s }
+}
+@media (max-width: 1120px) {
+  :is([data-theme=sea], [data-theme=aviation]) {
+    .scenery, .empty-art { display: none }
+    #empty b { display: flex; align-items: center; gap: 7px }
+    #empty b::before, #empty b::after {
+      content: ''; width: 48px; height: 34px; image-rendering: pixelated;
+      background: var(--near) center / contain no-repeat; animation: hover 4s steps(4) infinite;
+    }
+    #empty b::after { background-image: var(--far); animation-delay: -2s }
+  }
+  [data-theme=aviation] {
+    #empty b::after { filter: brightness(2.6) }
+  }
+}
+@keyframes float { 50% { transform: translateY(-12px) } }
+@keyframes drift { 50% { transform: translate(-6%, -16%) rotate(-5deg) } }
+@keyframes climb { 50% { transform: translate(5%, -9%) } }
+@keyframes approach { 50% { transform: translate(-20%, 6%) } }
+
+:root:is([data-theme=space], [data-theme=sea], [data-theme=aviation]) {
+  color-scheme: dark;
+  background: var(--paper);
+  --light-label: white;
+  --piece-filter: brightness(.85) contrast(1.35);
+  header { box-shadow: inset 0 -3px var(--tan) }
+  .themes { background: var(--paper) }
+  .pixel { filter: brightness(0) invert(1) }
+  #hint .pixel, #resign .pixel { filter: none }
+  .themes button[aria-pressed=true], .primary, .active, #notation .chosen {
+    color: var(--line); background: var(--accent); text-shadow: none;
+  }
+  .active, .primary, .themes button[aria-pressed=true] {
+    box-shadow: inset 0 3px var(--glint), inset 0 -4px var(--shade), 0 3px var(--line);
+  }
+  .active .pixel, .primary .pixel { filter: brightness(0) }
+  .table, .moves, .opponent, dialog {
+    box-shadow: inset 0 0 0 3px var(--rim), inset 0 -6px var(--tan), 0 4px var(--line);
+  }
+  .avatar { background-color: var(--paper); padding: 0 }
+  .opponent div { text-shadow: 2px 2px var(--line) }
+  .eyebrow, .bot { color: var(--warm); background: var(--cream) }
+  .turn { color: var(--accent); background: var(--paper) }
+  .turn::before, .bars i { background: var(--accent) }
+  .title, .steps { border-color: var(--tan); margin: 3px }
+  #empty span, #notation span, #status, .tools button:disabled { color: var(--muted) }
+  .level select, .tools button, .option select, #content button:not(.primary) {
+    box-shadow: inset 0 0 0 2px var(--rim), inset 0 -5px var(--tan), 0 3px var(--line);
+  }
+  .level:has(option[value=medium]:checked) .bars i:last-child, .level:has(option[value=easy]:checked) .bars i:not(:first-child) { background: var(--rim) }
+  .icon:hover:enabled, .steps button:hover:enabled, .tab:hover:not(.active), #notation button:hover, .tools button:hover:enabled { background: var(--tan) }
+  #notation .chosen:hover { color: white }
+  .option input { accent-color: var(--accent) }
+  img[src*="/pieces/b"] { --piece-filter: grayscale(1) contrast(1.45) }
+  img[src*="/pieces/"] { filter: var(--piece-filter) }
+  #board img.dragging { filter: var(--piece-filter) drop-shadow(0 5px #0005) }
+  #board button.last { box-shadow: inset 0 0 0 100px #6fe5f29e }
+  #board button.selected, #board button.hint { background: #71dacb }
+  #board button.hint, #board button.over { outline-color: #1c8279 }
+  #board button.check { background: #f3758c }
+  #board:not(.no-legal) button.target::after { background: #0008 }
+  #board:not(.no-legal) button.capture::after { border-color: #fcde80 }
+  #board button.planned { box-shadow: inset 0 0 0 100px #fe385969 }
+  #draw[aria-pressed=true], button:focus-visible, a:focus-visible, select:focus-visible { outline-color: #fff }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important } }
