@@ -11,7 +11,7 @@ Play against Finn in four pixel art themes. Switching themes changes both portra
 
 ## Run locally
 
-From `chessui/`, set up Python once.
+From `Gambit/`, set up Python once.
 
 ```sh
 python3 -m venv .venv
@@ -70,7 +70,7 @@ One ply is one player's move. Finn searches one ply first, then repeats at incre
 
 ### Try the defended pawn
 
-Run this in `chessui/` to see why looking ahead matters. The position string is FEN, a compact way to describe a board.
+Run this in `Gambit/` to see why looking ahead matters. The position string is FEN, a compact way to describe a board.
 
 ```sh
 .venv/bin/python - <<'PY'
